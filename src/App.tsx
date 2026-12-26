@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { CarteProduit } from "./CarteProduit";
 import { catalogue } from "./catalogue";
+import { LigneDuPanier } from "./LigneDuPanier";
 import {
   ajouterAuPanier,
   nombreArticles,
@@ -66,16 +68,11 @@ export function App() {
       ) : (
         <ul>
           {produitsFiltres.map((produit) => (
-            <li key={produit.id}>
-              {produit.nom} — {produit.prix} F CFA{" "}
-              <button
-                type="button"
-                disabled={produit.stock === 0}
-                onClick={() => setPanier(ajouterAuPanier(panier, produit))}
-              >
-                {produit.stock === 0 ? "Épuisé" : "Ajouter au panier"}
-              </button>
-            </li>
+            <CarteProduit
+              key={produit.id}
+              produit={produit}
+              onAjouter={(p) => setPanier(ajouterAuPanier(panier, p))}
+            />
           ))}
         </ul>
       )}
@@ -87,32 +84,13 @@ export function App() {
         <>
           <ul>
             {panier.map((ligne) => (
-              <li key={ligne.produit.id}>
-                <button
-                  type="button"
-                  onClick={() => diminuerQuantite(ligne.produit.id)}
-                >
-                  -
-                </button>{" "}
-                {ligne.quantite}{" "}
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPanier(ajouterAuPanier(panier, ligne.produit))
-                  }
-                >
-                  +
-                </button>{" "}
-                {ligne.produit.nom} : {ligne.produit.prix * ligne.quantite} F CFA{" "}
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPanier(retirerDuPanier(panier, ligne.produit.id))
-                  }
-                >
-                  Retirer
-                </button>
-              </li>
+              <LigneDuPanier
+                key={ligne.produit.id}
+                ligne={ligne}
+                onDiminuer={diminuerQuantite}
+                onAugmenter={(p) => setPanier(ajouterAuPanier(panier, p))}
+                onRetirer={(id) => setPanier(retirerDuPanier(panier, id))}
+              />
             ))}
           </ul>
           <p>Total : {totalPanier(panier)} F CFA</p>
