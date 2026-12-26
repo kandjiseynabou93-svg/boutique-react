@@ -26,6 +26,18 @@ export function App() {
     return correspondNom && correspondCategorie;
   });
 
+  function diminuerQuantite(idProduit: number): void {
+    setPanier(
+      panier
+        .map((ligne) =>
+          ligne.produit.id === idProduit
+            ? { ...ligne, quantite: ligne.quantite - 1 }
+            : ligne
+        )
+        .filter((ligne) => ligne.quantite > 0)
+    );
+  }
+
   return (
     <main>
       <h1>Mini-boutique</h1>
@@ -69,23 +81,43 @@ export function App() {
       )}
 
       <h2>Panier</h2>
-      <ul>
-        {panier.map((ligne) => (
-          <li key={ligne.produit.id}>
-            {ligne.quantite} × {ligne.produit.nom} :{" "}
-            {ligne.produit.prix * ligne.quantite} F CFA{" "}
-            <button
-              type="button"
-              onClick={() =>
-                setPanier(retirerDuPanier(panier, ligne.produit.id))
-              }
-            >
-              Retirer
-            </button>
-          </li>
-        ))}
-      </ul>
-      <p>Total : {totalPanier(panier)} F CFA</p>
+      {panier.length === 0 ? (
+        <p>Votre panier est vide.</p>
+      ) : (
+        <>
+          <ul>
+            {panier.map((ligne) => (
+              <li key={ligne.produit.id}>
+                <button
+                  type="button"
+                  onClick={() => diminuerQuantite(ligne.produit.id)}
+                >
+                  -
+                </button>{" "}
+                {ligne.quantite}{" "}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPanier(ajouterAuPanier(panier, ligne.produit))
+                  }
+                >
+                  +
+                </button>{" "}
+                {ligne.produit.nom} : {ligne.produit.prix * ligne.quantite} F CFA{" "}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPanier(retirerDuPanier(panier, ligne.produit.id))
+                  }
+                >
+                  Retirer
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p>Total : {totalPanier(panier)} F CFA</p>
+        </>
+      )}
     </main>
   );
 }
